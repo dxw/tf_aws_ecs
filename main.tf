@@ -115,7 +115,14 @@ resource "aws_autoscaling_group" "ecs" {
   load_balancers        = var.load_balancers
   enabled_metrics       = var.enabled_metrics
 
-  tags = local.ecs_asg_tags
+  dynamic "tag" {
+    for_each = local.ecs_asg_tags
+    content {
+      key                 = tag.value.key
+      value               = tag.value.value
+      propagate_at_launch = tag.value.propagate_at_launch
+    }
+  }
 
   instance_refresh {
     strategy = "Rolling"
